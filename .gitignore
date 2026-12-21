@@ -1,0 +1,9 @@
+# Ignore secret environment files
+.env
+.env.*
+
+# Ignore installed dependencies
+node_modules/
+
+# Ignore VS Code settings
+.vscode/
