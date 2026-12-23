@@ -1,6 +1,7 @@
 --- Creating The System Schema ---
-
+--------------------------------------------------------------------------------
 ---- USERS Table //  people who can log in ,Passwords are stored as hashes only
+--------------------------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS USERS(
     user_id SERIAL PRIMARY KEY,
@@ -11,8 +12,10 @@ CREATE TABLE IF NOT EXISTS USERS(
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ---DEFAULT value used when there is no  inserted data 
     );  
-
+ 
+----------------------------------------------------------------------------
 --- ROLES Table // Stores the diffrent application roles
+----------------------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS ROLES(
     role_id INTEGER  PRIMARY KEY,
@@ -20,7 +23,9 @@ CREATE TABLE IF NOT EXISTS ROLES(
     description TEXT -- Role description 
 );
 
+---------------------------------------------------------------------------
 ---USER_ROLES // Connect users with their roles 
+---------------------------------------------------------------------------
 CREATE TABLE  IF NOT EXISTS USER_ROLES(
    user_id  INT NOT NULL,
    FOREIGN KEY (user_id) REFERENCES USERS(user_id)
@@ -33,9 +38,11 @@ CREATE TABLE  IF NOT EXISTS USER_ROLES(
   PRIMARY KEY (user_id, role_id)
 );
 
+------------------------------------------------------------------------------
 --- AUDIT_LOGS // Records who did what
---the system's history book. Each row answers: who did what, on which record, and when? --
---It's used to investigate afterwards and hold people accountable
+------------------------------------------------------------------------------
+   --the system's history book. Each row answers: who did what, on which record, and when? --
+   --It's used to investigate afterwards and hold people accountable
 
 CREATE TABLE IF NOT EXISTS AUDIT_LOGS(
     log_id INTEGER PRIMARY KEY ,
@@ -53,8 +60,9 @@ CREATE TABLE IF NOT EXISTS AUDIT_LOGS(
     CHECK ((entity_type IS NULL) = (entity_id IS NULL))
 );
 
-
+--------------------------------------------------------------------------------
 --INCIDENTS // A security case the team has to investigate and solve
+--------------------------------------------------------------------------------
  CREATE TABLE IF NOT EXISTS INCIDENTS(
     incident_id SERIAL PRIMARY KEY,
 
@@ -71,13 +79,249 @@ CREATE TABLE IF NOT EXISTS AUDIT_LOGS(
     description TEXT,
     severity VARCHAR(10) NOT NULL, -- SEVERITY of the incident high ,low ...
     status VARCHAR(20) NOT NULL DEFAULT 'OPEN', --
-    opend_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    closed_at TIMESTAMPTZ,
+    opend_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP, -- the opening date of the case
+    closed_at TIMESTAMPTZ, -- When the case is solved 
      CONSTRAINT CK_Incidents_Severity
         CHECK (severity IN ('Low','Medium','High','Critical')),
     CONSTRAINT CK_Incidents_Status
         CHECK (status IN ('Open','In Progress','Closed'))
 );
+
+-------------------------------------------------------------------------------
+-- INCIDENT UPDATES // Progress notes of an incident
+-------------------------------------------------------------------------------
+--Is the progress diary of an incident, each row is the one note saying what's new
+ 
+CREATE TABLE IF NOT EXISTS INCIDENT_UPDATES(
+ update_id SERIAL PRIMARY KEY,
+ incident_id  INTEGER NOT NULL, -- WE don't put unique  so that the incident could have more than one note 
+ FOREIGN KEY (incident_id) REFERENCES INCIDENTS(incident_id)
+  ON UPDATE CASCADE ON DELETE RESTRICT,
+ user_id  INTEGER NOT NULL , -- the user who wrote , not unique so the user could write several notes  
+ FOREIGN KEY (user_id) REFERENCES USERS(user_id)
+  ON UPDATE CASCADE ON DELETE RESTRICT,
+ update_type VARCHAR(100) NOT NULL, -- kind of note : Comment, Status Change, Finding...
+ update_text TEXT  NOT NULL , -- the content of the note 
+ created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP -- When it was written
+);
+
+
+-------------------------------------------------------------------------
+-- RESPONSE ACTIONS // -- Actions taken to handle an incident
+-------------------------------------------------------------------------
+-- records what was actually done to handle an incident, such as blocking an IP address or disabling an account
+---It differs from incident_updates, which holds notes about progress. An update says "we think the account is compromised"; an action says "account disabled"
+
+CREATE TABLE IF NOT EXISTS RESPONSE_ACTIONS(
+    action_id SERIAL PRIMARY KEY,
+    incident_id INTEGER NOT NULL, --The incident it responds to
+    FOREIGN KEY (incident_id) REFERENCES  INCIDENTS(incident_id)
+      ON UPDATE CASCADE ON DELETE RESTRICT,
+    action_type VARCHAR(100) NOT NULL, --Kind: Block IP, Disable Account, Isolate Host, Other
+    description TEXT , -- details on the action 
+    action_status VARCHAR(100) NOT NULL DEFAULT 'Pending', --Pending, Completed, Failed
+    performed_by INTEGER NOT NULL,
+    FOREIGN KEY (performed_by) REFERENCES USERS(user_id)
+      ON UPDATE CASCADE ON DELETE RESTRICT,
+    performed_at TIMESTAMPTZ , -- NULL while not done (pending)
+     CONSTRAINT CK_Action_Type
+        CHECK (action_type IN ('Block IP','Disable Account','Isolate Host','Other')),
+    CONSTRAINT CK_Action_Status
+        CHECK (action_status IN ('Pending','Completed','Failed'))
+
+);
+
+
+-------------------------------------------------------------------------
+-- INCIDENT_ALERTS //
+-------------------------------------------------------------------------
+-- Links alerts to incidents (many-to-many)
+
+CREATE TABLE IF NOT EXISTS INCIDENT_ALERTS(
+    incident_id INTEGER NOT NULL, -- the incident
+    FOREIGN KEY (incident_id) REFERENCES INCIDENTS(incident_id)
+      ON UPDATE CASCADE ON DELETE RESTRICT,
+    alert_id INTEGER NOT NULL, -- the alert linked to it
+    FOREIGN KEY (alert_id) REFERENCES ALERT(alert_id)
+      ON UPDATE CASCADE ON DELETE RESTRICT,
+    linked_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP, -- when it was linked
+    PRIMARY KEY (incident_id, alert_id) -- no duplicate links
+);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
