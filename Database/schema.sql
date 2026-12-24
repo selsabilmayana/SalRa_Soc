@@ -1,4 +1,5 @@
 --- Creating The System Schema ---
+
 --------------------------------------------------------------------------------
 ---- USERS Table //  people who can log in ,Passwords are stored as hashes only
 --------------------------------------------------------------------------------
@@ -12,9 +13,10 @@ CREATE TABLE IF NOT EXISTS USERS(
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ---DEFAULT value used when there is no  inserted data 
     );  
+
  
 ----------------------------------------------------------------------------
---- ROLES Table // Stores the diffrent application roles
+--- ROLES Table // Stores the diffrent application
 ----------------------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS ROLES(
@@ -23,9 +25,67 @@ CREATE TABLE IF NOT EXISTS ROLES(
     description TEXT -- Role description 
 );
 
----------------------------------------------------------------------------
+
+---------------------------------------------------------------------------------------------------------------
+--  assets relation  :stores information about the oraginzation's IT infrastructure monotored by the SOC
+--------------------------------------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS assets (
+    asset_id INTEGER PRIMARY key ,
+    asset_name VARCHAR(100) NOT NULL UNIQUE , 
+    hostname VARCHAR(100)  UNIQUE ,--network hostname
+    ip_address INET,-- INET type that supports IPv4 and IPv6 addresses and validates their forma
+    asset_type VARCHAR(50) NOT NULL  ,--server workstation firewll etc
+    operating_system VARCHAR(100),
+    asset_status VARCHAR(20) DEFAULT 'active',
+    CHECK (asset_status IN ('active','inactive','maintenance','decommissioned')),
+    asset_location VARCHAR(20) ,--phusical or logical location
+    criticality VARCHAR(20) NOT null ,--criticality level
+    CHECK(criticality IN('high','low','medium','critical')),
+    update_at TIMESTAMP, --last modification date
+    asset_description TEXT -- additional information 
+);
+------------------------------------------------------------------------------------------------------------------
+ --event_sources :stores information about the systems and tools that generate security events collected by the SOC.
+-------------------------------------------------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS event_sources (
+    source_id INTEGER PRIMARY KEY ,
+    source_name VARCHAR(100) NOT NULL ,
+    source_type VARCHAR(100) NOT NULL ,
+    vendor VARCHAR(100), --manufactor or provider
+    product_name VARCHAR(100),
+    ip_address INET,
+    collection_method VARCHAR (100),
+    last_seen_at TIMESTAMP -- last received event
+
+ );
+
+ --------------------------------------------------------------------------------------------------------------------------
+ --A detection rule is a predefined condition used by a SOC system to identify suspicious or potentially malicious activity
+ ----------------------------------------------------------------------------------------------------------------------------
+ CREATE TABLE IF NOT EXISTS detection_rule(
+    rule_id INTEGER PRIMARY KEY ,
+    rule_name VARCHAR(100) NOT NULL UNIQUE ,
+    rule_description TEXT NOT NULL,
+    rule_condition TEXT ,
+    is_active BOOLEAN  NOT NULL DEFAULT TRUE ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ  NULL 
+ );
+
+-------------------------------------------------------------------------------------------------------------------
+--vulnerabilities:a weakness in a system, application, or network that could be exploited by an attacker
+-------------------------------------------------------------------------------------------------------------------
+ CREATE TABLE IF NOT EXISTS vulnerabilities(
+   vulnerability_id INTEGER PRIMARY KEY,
+   vulnerability_name VARCHAR(100) NOT NULL,
+   risk_level VARCHAR(20) NOT NULL CHECK (risk_level IN('low', 'medium', 'high', 'critical'))
+
+    );
+
+----------------------------------------------------------------------------
 ---USER_ROLES // Connect users with their roles 
 ---------------------------------------------------------------------------
+
 CREATE TABLE  IF NOT EXISTS USER_ROLES(
    user_id  INT NOT NULL,
    FOREIGN KEY (user_id) REFERENCES USERS(user_id)
@@ -36,6 +96,63 @@ CREATE TABLE  IF NOT EXISTS USER_ROLES(
   ON DELETE RESTRICT ON UPDATE CASCADE,-- Block deleting a role in use
   assigned_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (user_id, role_id)
+);
+------------------------------------------------------------------------------------------
+ --security_events:Records activities observed by monitoring systems.
+ -------------------------------------------------------------------------------------------
+ CREATE TABLE IF NOT EXISTS security_events(
+event_id INTEGER PRIMARY KEY  , 
+event_type VARCHAR(100) NOT NULL ,
+event_description TEXT,
+event_timestamp TIMESTAMPTZ,
+severity VARCHAR(50), --Indicates how serious the event is considered.
+CHECK(severity IN('low','high','medium')),
+
+source_id INTEGER NOT NULL,
+FOREIGN KEY(source_id) REFERENCES event_sources(source_id), --	Identifies which event source generated the event
+
+asset_id INTEGER NOT NULL,
+FOREIGN KEY(asset_id) REFERENCES assets(asset_id)--	Identifies which event source generated the event
+ );
+
+--------------------------------------------------------------------------------------------------------------------------------------
+--Alert:is a notification generated by the SOC 
+----------------------------------------------------------------------------------------------------------------------------------------
+ CREATE TABLE IF NOT EXISTS alert ( 
+   alert_id INTEGER PRIMARY key ,
+   alert_name VARCHAR (100) NOT NULL ,
+   created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+   severity VARCHAR (20) NOT NULL ,
+   CHECK (severity IN('low','high','medium')),
+   rule_id INTEGER ,
+   event_id INTEGER ,
+   FOREIGN KEY (rule_id) REFERENCES detection_rule(rule_id),
+   FOREIGN KEY(event_id) REFERENCES security_events (event_id)
+);
+
+    -------------------------------------------------------------------------------------------------------------------------
+     -- asset_vulnerabilities :relationship (many to many ) between assets and vulnerabilities
+    ---------------------------------------------------------------------------------------------------------------------------
+    CREATE TABLE IF NOT EXISTS asset_vulnerabilities(
+      asset_id INTEGER ,
+      vulnerability_id INTEGER,
+     PRIMARY KEY (asset_id ,vulnerability_id),
+        FOREIGN KEY (asset_id) REFERENCES assets(asset_id),
+    FOREIGN KEY (vulnerability_id) REFERENCES vulnerabilities(vulnerability_id)
+    );
+    -------------------------------------------------------------------------------------------------------------------------------
+    --The notifications : table stores messages sent to SOC users to inform them about security alerts.
+    ------------------------------------------------------------------------------------------------------------------------------------
+   CREATE TABLE IF NOT EXISTS notifications(
+    notification_id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES USERS(user_id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    alert_id INTEGER NOT NULL,
+    FOREIGN KEY (alert_id) REFERENCES ALERT(alert_id)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 ------------------------------------------------------------------------------
@@ -91,7 +208,8 @@ CREATE TABLE IF NOT EXISTS AUDIT_LOGS(
 -- INCIDENT UPDATES // Progress notes of an incident
 -------------------------------------------------------------------------------
 --Is the progress diary of an incident, each row is the one note saying what's new
- 
+
+
 CREATE TABLE IF NOT EXISTS INCIDENT_UPDATES(
  update_id SERIAL PRIMARY KEY,
  incident_id  INTEGER NOT NULL, -- WE don't put unique  so that the incident could have more than one note 
@@ -147,190 +265,3 @@ CREATE TABLE IF NOT EXISTS INCIDENT_ALERTS(
     linked_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP, -- when it was linked
     PRIMARY KEY (incident_id, alert_id) -- no duplicate links
 );
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
-
-
-
-
-
-
