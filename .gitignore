@@ -2,7 +2,7 @@
 .env
 .env.*
 
-.env example
+.env examplecd 
 
 # Ignore installed dependencies
 node_modules/

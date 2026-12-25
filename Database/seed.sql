@@ -196,6 +196,346 @@ VALUES
 (12, 15)
 ON CONFLICT DO NOTHING;
 
+-----------------------------------------------------
+--Roles DATA
+-----------------------------------------------------
+INSERT INTO ROLES (role_id, role_name, description)
+VALUES
+(1, 'Admin','Manages users, roles and system settings'),
+(2, 'Analyst','Investigates alerts and handles incidents'),
+(3,'Manager','Supervises incidents and reviews reports')
+ON CONFLICT DO NOTHING;
+
+
+-----------------------------------------------------
+-- Users DATA
+-----------------------------------------------------
+INSERT INTO users (user_id, username, full_name, email, password_hash)
+VALUES
+(1,  'Sayukx',   'Saya Mush',      'sayamush@example.com', 'TEMP_HASH'),
+(2,  'amina_b',  'Amina Benali',   'amina@example.com',    'TEMP_HASH'),
+(3,  'sara_k',   'Sara Khelifi',   'sara@example.com',     'TEMP_HASH'),
+(4,  'yacine_m', 'Yacine Mansouri','yacine@example.com',   'TEMP_HASH'),
+(5,  'lina_h',   'Lina Haddad',    'lina@example.com',     'TEMP_HASH'),
+(6,  'karim_z',  'Karim Ziani',    'karim@example.com',    'TEMP_HASH'),
+(7,  'nour_s',   'Nour Saadi',     'nour@example.com',     'TEMP_HASH'),
+(8,  'ilyes_t',  'Ilyes Toumi',    'ilyes@example.com',    'TEMP_HASH'),
+(9,  'meriem_a', 'Meriem Amrani',  'meriem@example.com',   'TEMP_HASH'),
+(10, 'walid_r',  'Walid Rahmani',  'walid@example.com',    'TEMP_HASH'),
+(11, 'ines_d',   'Ines Djabri',    'ines@example.com',     'TEMP_HASH'),
+(12, 'anis_f',   'Anis Ferhat',    'anis@example.com',     'TEMP_HASH'),
+(13, 'rania_c',  'Rania Cherif',   'rania@example.com',    'TEMP_HASH'),
+(14, 'samir_l',  'Samir Lounis',   'samir@example.com',    'TEMP_HASH'),
+(15, 'hiba_n',   'Hiba Nacer',     'hiba@example.com',     'TEMP_HASH'),
+(16, 'adem_g',   'Adem Guerfi',    'adem@example.com',     'TEMP_HASH')
+ON CONFLICT DO NOTHING;
+  ---- Continue auto IDs after the highest inserted one
+SELECT setval(pg_get_serial_sequence('users', 'user_id'),
+     (SELECT MAX(user_id) FROM USERS));
+
+
+-------------------------------
+-- Users Roles
+-------------------------------
+INSERT INTO USER_ROLES(user_id, role_id)
+VALUES
+(1, 1),
+(2, 3),
+(3, 2),
+(4, 2),
+(5, 2),
+(6, 2),
+(7, 2),
+(8, 3),
+(9, 2),
+(10, 2),
+(11, 2),
+(12, 1),
+(13, 2),
+(14, 3),
+(15, 2),
+(16, 2)
+ON CONFLICT DO NOTHING;
+
+-----------------------------------------------------
+-- Incidents DATA
+-----------------------------------------------------
+INSERT INTO incidents (incident_id, created_by, assigned_to, title, severity, status, closed_at)
+VALUES
+(1,  1,  15, 'SQL injection attempt on website','High','Open', NULL),
+(2,  2,  3, 'Repeated failed logins on web server', 'High','Closed',CURRENT_TIMESTAMP),
+(3,  3,  3, 'Port scan against firewall','Medium',   'In Progress', NULL),
+(4,  8,  4, 'Malware found on employee PC', 'High',     'In Progress', NULL),
+(5,  2,  5, 'Unauthorized access to database','Critical', 'In Progress', NULL),
+(6,  6,  NULL, 'Unusual outbound network traffic', 'Medium',   'Open',NULL), -- assigned_to maybe null if the analyst can solve the incident 
+(7,  7,  9,    'Suspicious DNS queries detected','Medium',   'Closed', CURRENT_TIMESTAMP),
+(8,  14, 10,   'Brute force attack on VPN gateway','Critical', 'In Progress', NULL),
+(9,  9,  11,   'Unexpected changes to shared files','Medium',   'Open',NULL),
+(10, 8,  13,'Privilege escalation on workstation', 'High', 'Closed', CURRENT_TIMESTAMP),
+(11, 2,  15,   'Denial of service on web server','Critical', 'Closed', CURRENT_TIMESTAMP),
+(12, 14, 16,   'Data exfiltration from file server','Critical', 'In Progress', NULL),
+(13, 4,  NULL, 'VPN login from unusual location', 'Medium','Open',NULL),
+(14, 5,  5,    'Unknown USB device on employee PC','Low','Closed', CURRENT_TIMESTAMP),
+(15, 10, 6,    'Malicious email attachment received','High','Open', NULL),
+(16, 8,  7,    'Unexpected firewall configuration change','Medium',   'In Progress', NULL)
+ON CONFLICT DO NOTHING;
+ --- the opened_at will get the value when the incident is opened
+-- Continue auto IDs after the highest inserted one
+SELECT setval(pg_get_serial_sequence('incidents', 'incident_id'),
+        (SELECT MAX(incident_id) FROM incidents));
+
+------------------------------------------------
+-- I ncidents Updates 
+------------------------------------------------
+-- Incident updates DATA
+INSERT INTO incident_updates (update_id, incident_id, user_id, update_type, update_text)
+VALUES
+
+ ---several notes on just one incident 
+(1, 3, 3, 'Finding', 'Scan from a single external IP'),
+(2, 3, 3, 'Comment', 'Checking firewall logs'),
+(3, 3, 2, 'Comment', 'Manager asked for a report'),
+-- history of a closed incident
+  (4, 2, 3, 'Finding', 'Over 50 failed logins from one IP'),
+   (5, 2, 3, 'Status Change', 'Status set to In Progress'),
+      (6, 2, 3, 'Status Change', 'Status set to Closed'),
+ (7, 6, 6, 'Comment', 'Waiting for an analyst'),-- incidents with nobody assigned
+(8, 13, 4, 'Finding', 'Login country is unusual for this user'),
+
+(9, 8, 14, 'Comment', 'Treat as top priority'),-- author is not the assigned analyst
+(10, 1, 15, 'Finding', 'Suspicious input in the login form'),
+(11, 4, 4, 'Finding', 'Malicious file found in downloads'),
+(12, 5, 5, 'Status Change', 'Status set to In Progress'),
+(13, 7, 9, 'Status Change', 'Status set to Closed'),
+(14, 10, 13, 'Finding', 'Account gained admin rights'),
+(15, 12, 16, 'Comment', 'Reviewing outbound traffic'),
+(16, 14, 5, 'Status Change', 'Status set to Closed')
+ON CONFLICT DO NOTHING;
+
+SELECT setval(pg_get_serial_sequence('incident_updates', 'update_id'),
+(SELECT MAX(update_id) FROM incident_updates));
+
+--------------------------
+-- Response actions DATA
+--------------------------
+INSERT INTO response_actions (action_id, incident_id, performed_by, action_type, description, action_status, performed_at)
+VALUES
+
+(1, 2, 3, 'Block IP', 'Blocked the attacking IP', 'Completed', CURRENT_TIMESTAMP),
+(2, 2, 3, 'Other', 'Forced a password reset', 'Completed', CURRENT_TIMESTAMP),
+ (3, 1, 15, 'Block IP', 'Block source of SQL injection', 'Pending', NULL), ---when the status is pending we put null cuz the action has not been done yet 
+(4, 3, 3, 'Block IP', 'Block the scanning IP', 'Completed', CURRENT_TIMESTAMP),
+(5, 4, 4, 'Isolate Host', 'Disconnected the infected PC', 'Completed', CURRENT_TIMESTAMP),
+(6, 5, 5, 'Disable Account', 'Disabled the suspicious account', 'Completed', CURRENT_TIMESTAMP),
+(7, 7, 9, 'Other', 'Filtered suspicious DNS domain', 'Completed', CURRENT_TIMESTAMP),
+(8, 8, 10,   'Block IP', 'Block brute force source', 'Failed', CURRENT_TIMESTAMP),
+(9, 8, 10, 'Disable Account', 'Disabled the targeted VPN account', 'Completed', CURRENT_TIMESTAMP),
+(10, 9, 11,'Other', 'Restore files from backup', 'Pending', NULL),
+(11, 10, 13, 'Disable Account', 'Removed access of escalated account', 'Completed', CURRENT_TIMESTAMP),
+(12, 11, 15, 'Block IP', 'Blocked flooding addresses', 'Completed', CURRENT_TIMESTAMP),
+(13, 12, 16, 'Isolate Host', 'Isolate the file server', 'Pending', NULL),
+(14, 14, 5, 'Other', 'Removed the unknown USB device', 'Completed', CURRENT_TIMESTAMP),
+(15, 15, 6, 'Other', 'Quarantine the email attachment', 'Pending', NULL),
+(16, 16, 7, 'Other', 'Review firewall rules', 'Pending', NULL)
+ON CONFLICT DO NOTHING;
+
+SELECT setval(pg_get_serial_sequence('response_actions', 'action_id'),
+  (SELECT MAX(action_id) FROM response_actions));
+
+-------------------------------
+-- Audit logs DATA
+INSERT INTO audit_logs  (log_id, user_id, action, entity_type, entity_id, details)
+VALUES
+ (1, 3,'LOGIN', NULL, NULL, 'Successful login'),
+(2, 3, 'UPDATE', 'incident', 2,'Status changed to Closed'),
+(3, 1, 'LOGIN', NULL, NULL, 'Successful login'),
+(4, 1, 'CREATE', 'incident', 1, 'New incident opened'),
+(5, 2, 'CREATE', 'incident', 5, 'New incident opened'),
+(6, 5, 'UPDATE', 'incident', 5, 'Status changed to In Progress'),
+(7, 1, 'CREATE', 'user', 16, 'New user account created'),
+(8, 3, 'CREATE', 'response_action', 1, 'Block IP action added'),
+(9, 4, 'UPDATE', 'response_action', 5, 'Action marked as Completed'),
+(10, 14, 'CREATE', 'incident_update', 9, 'Priority note added'),
+(11, 6, 'CREATE', 'incident', 6, 'New incident opened'),
+(12, 12, 'UPDATE', 'user', 7, 'User role reviewed'),
+(13, 4, 'CREATE', 'incident', 13, 'New incident opened'),
+(14, 9, 'UPDATE', 'incident', 7, 'Status changed to Closed'),
+(15, 3, 'LOGOUT', NULL, NULL, 'User logged out'),--- here we use null for the type and id cuz the loguot don't affect on the entity 
+(16, NULL, 'UPDATE', 'incident', 8, 'Automatic system update')--- action done by the system
+ON CONFLICT DO NOTHING;
+
+SELECT setval(pg_get_serial_sequence('audit_logs', 'log_id'),
+ (SELECT MAX(log_id) FROM audit_logs));
+
+
+-------------------------------
+-- Incident alerts DATA
+-------------------------------
+INSERT INTO incident_alerts (incident_id, alert_id) -- to review !!!!
+VALUES
+(1, 2),
+(2, 1),
+(3, 3),
+(4, 4),
+(5, 6),
+(6, 5),
+(7, 7),
+(8, 8),
+-- one incident with several alerts
+(8, 13),
+(9, 9),
+(10, 10),
+(11, 11),
+(12, 12),
+-- one alert in several incidents
+(12, 5),
+(13, 13),
+(14, 14),
+(15, 15)
+ON CONFLICT DO NOTHING;
 -------------------------------
 -- Notification DATA
 -------------------------------
+
+INSERT INTO notifications (notification_id, user_id, alert_id, is_read) ---NEEDS A REVIEW !!!#./:@l
+VALUES
+(1, 3, 1, TRUE),
+(2, 15, 2, FALSE),
+(3, 3, 3, TRUE),
+(4, 4, 4, TRUE),
+-- unassigned incident, so a manager is notified
+(5, 14, 5, FALSE),
+(6, 5, 6, TRUE),
+(7, 9, 7, TRUE),
+(8, 10, 8, FALSE),
+(9, 11, 9, FALSE),
+(10, 13, 10, TRUE),
+(11, 15, 11, TRUE),
+(12, 16, 12, FALSE),
+(13, 10, 13, FALSE),
+(14, 5, 14, TRUE),
+(15, 6, 15, FALSE),
+(16, 2, 8, FALSE)
+ON CONFLICT DO NOTHING;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -189,7 +189,7 @@ CREATE TABLE IF NOT EXISTS AUDIT_LOGS(
 
      FOREIGN KEY (created_by) REFERENCES USERS(user_id)-- USER who created the incident 
       ON UPDATE  CASCADE ON DELETE RESTRICT,
-        assigned_to INTEGER NOT NULL, -- the assigned analyst 
+        assigned_to INTEGER , -- the assigned analyst 
      FOREIGN KEY (assigned_to) REFERENCES USERS(user_id)
       ON UPDATE CASCADE ON DELETE RESTRICT,
     title   VARCHAR(100) NOT NULL, -- Incident title 
