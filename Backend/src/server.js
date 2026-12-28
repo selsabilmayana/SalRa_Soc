@@ -1,15 +1,21 @@
-
-
-
-
 const express = require('express'); // loading the web library
-const app = express(); // app is our server
-// the async function
-app.get('/', (req, res) => { // what to do if someone visits /
+const app = express(); // server 
+const incidentRoutes = require('./routes/incidentRoutes') // importing the incident routes
 
-    console.log('SOC IS RUNNING!');
-    res.send('SOC backend is running'); // we send it to the browser
- 
+
+app.get('/', (req, res) => { // what to do if someone visits the route /
+  console.log('Someone visited /');
+  res.send('SOC backend is running');
 });
-// starts the server on port 3000
-app.listen(3000, () => console.log('Server on http://localhost:3000'));
+
+// ROUTES
+
+//Incidents
+app.use('/incidents',incidentRoutes);
+// start the server  on the port 3000
+app.listen(3000, () => {
+  console.log('Server on http://localhost:3000');
+});
+
+
+
