@@ -1,5 +1,13 @@
 const express = require('express'); // loading the web library
-const app = express(); // server 
+const cors = require('cors');
+
+const app = express(); 
+
+app.use(cors());
+app.use(express.json()); 
+
+
+// 
 const incidentRoutes = require('./routes/incidentRoutes') // importing the incident routes
 const updateRoutes = require('./routes/updateRoutes');
 
