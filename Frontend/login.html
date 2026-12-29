@@ -1,37 +1,8 @@
 <!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <title>Login</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<div class="dashboard-content">
-    <h1>SOC Login</h1>
-
-    <form id="form">
-        <input id="username" placeholder="Username" required>
-        <input id="password" type="password" placeholder="Password" required>
-        <button>Login</button>
-    </form>
-    <p id="message"></p>
-</div>
-
-<script>
-document.getElementById("form").onsubmit = event => {
-    event.preventDefault();
-    fetch("/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            username: document.getElementById("username").value,
-            password: document.getElementById("password").value
-        })
-    }).then(res => {
-        if (res.ok) location.href = "index.html";
-        else document.getElementById("message").textContent = "Wrong username or password";
-    });
-};
-</script>
-</body>
-</html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SalRa SOC</title><link rel="stylesheet" href="css/style.css"></head>
+<body class="center">
+<form class="card" id="auth" data-action="login"><svg class="logo" viewBox="0 0 64 64"><path d="M32 4 56 13v18c0 15-10 24-24 29C18 55 8 46 8 31V13Z" fill="#0f2a44" stroke="#22d3ee" stroke-width="3"/><circle cx="32" cy="30" r="11" fill="none" stroke="#22d3ee" stroke-width="3"/><path d="M32 30 42 21" stroke="#22d3ee" stroke-width="3"/></svg><h1>Login</h1>
+<input name="username" placeholder="Username" maxlength="20" required><input name="password" type="password" placeholder="Password" required>
+<button>Login</button><p id="message"></p><a href="signup.html">Create an account</a></form>
+<script src="js/auth.js"></script></body></html>

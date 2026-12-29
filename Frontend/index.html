@@ -1,104 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOC Management System</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SalRa SOC</title><link rel="stylesheet" href="css/style.css"></head>
 <body>
-
-<div class="app-container">
-
-    <!-- Sidebar -->
-    <aside class="sidebar">
-        <div class="logo">
-            
-            <div>
-                <h2> SOC</h2>
-                <p>Security Management</p>
-            </div>
-        </div>
-
-        <nav>
-            <p class="menu-title">MAIN MENU</p>
-            <a href="#" class="nav-link active">Dashboard</a>
-            <a href="pages/users.html" class="nav-link">Users</a>
-            <a href="pages/assets.html" class="nav-link">Assets</a>
-            <a href="pages/events.html" class="nav-link">Security Events</a>
-            <a href="pages/alerts.html" class="nav-link">Alerts</a>
-            <a href="pages/vulnerabilities.html" class="nav-link">Vulnerabilities</a>
-            <a href="pages/reports.html" class="nav-link">Reports</a>
-        </nav>
-    </aside>
-
-    <!-- Main content -->
-    <main class="main-content">
-
-        <header class="topbar">
-            <div>
-                <h2>Dashboard</h2>
-                <p>Welcome to your SOC Management System</p>
-            </div>
-            <div class="admin-profile">
-                <span>Administrator</span>
-                <div class="avatar">A</div>
-                <a href="login.html" class="login-btn">Login</a>
-            </div>
-        </header>
-
-        <section class="dashboard-content">
-
-            
-            <!-- Statistics cards -->
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <p>Total Assets</p>
-                    <h2 id="assets-count">--</h2>
-                    <span>Registered devices</span>
-                </div>
-
-                <div class="stat-card">
-                    <p>Security Events</p>
-                    <h2 id="events-count">--</h2>
-                    <span>Recorded events</span>
-                </div>
-
-                <div class="stat-card">
-                    <p>Total Alerts</p>
-                    <h2 id="alerts-count">--</h2>
-                    <span>Generated Alerts</span>
-                </div>
-
-                <div class="stat-card">
-                    <p>Vulnerabilities</p>
-                    <h2 id="vulns-count">--</h2>
-                    <span>Detected risks</span>
-                </div>
-            </div>
-
-            <!-- Alerts by severity -->
-            <div class="chart-section">
-                <h2>Alerts by Severity</h2>
-                <div class="pie" id="severity-pie"></div>
-                <ul class="legend">
-                    <li><span class="dot low"></span>Low: <b id="low-count">--</b></li>
-                    <li><span class="dot medium"></span>Medium: <b id="medium-count">--</b></li>
-                    <li><span class="dot high"></span>High: <b id="high-count">--</b></li>
-                </ul>
-            </div>
-
-            <!-- Recent activity -->
-            <div class="recent-section">
-                <h2>Recent Activity</h2>
-                <p>Your security activity will appear here.</p>
-            </div>
-
-        </section>
-    </main>
-
-</div>
-
-<script src="js/main.js"></script>
-</body>
-</html>
+<header><svg class="logo" viewBox="0 0 64 64"><path d="M32 4 56 13v18c0 15-10 24-24 29C18 55 8 46 8 31V13Z" fill="#0f2a44" stroke="#22d3ee" stroke-width="3"/><circle cx="32" cy="30" r="11" fill="none" stroke="#22d3ee" stroke-width="3"/><path d="M32 30 42 21" stroke="#22d3ee" stroke-width="3"/></svg><b>SalRa SOC</b><span id="who"></span><button id="logout">Logout</button></header>
+<main>
+<section class="hero"><div class="radar"><svg class="logo" viewBox="0 0 64 64"><path d="M32 4 56 13v18c0 15-10 24-24 29C18 55 8 46 8 31V13Z" fill="#0f2a44" stroke="#22d3ee" stroke-width="3"/><circle cx="32" cy="30" r="11" fill="none" stroke="#22d3ee" stroke-width="3"/><path d="M32 30 42 21" stroke="#22d3ee" stroke-width="3"/></svg></div><div id="stats"></div><div class="card"><div id="pie"></div><p id="legend"></p></div></section>
+<h3>Manage</h3><nav><button data-crud="incidents">Incidents</button><button data-crud="updates">Incident updates</button><button data-crud="users">Users</button></nav>
+<h3>Browse</h3><nav><button data-view="assets">Assets</button><button data-view="event_sources">Event Sources</button><button data-view="security_events">Security Events</button><button data-view="detection_rule">Detection Rule</button><button data-view="alert">Alert</button><button data-view="vulnerabilities">Vulnerabilities</button><button data-view="asset_vulnerabilities">Asset Vulnerabilities</button><button data-view="incident_alerts">Incident Alerts</button><button data-view="response_actions">Response Actions</button><button data-view="notifications">Notifications</button><button data-view="audit_logs">Audit Logs</button></nav>
+<h3>Analytics</h3><nav><button data-view="q1">Workload per analyst</button><button data-view="q2">Most targeted assets</button><button data-view="q3">Alerts per incident</button><button data-view="q4">Incidents without notes</button><button data-view="q5">Alert age by severity</button></nav>
+<h2 id="title"></h2><form id="editor" hidden></form><p id="message"></p><div class="scroll"><table id="table"></table></div>
+</main><script src="js/main.js"></script></body></html>
