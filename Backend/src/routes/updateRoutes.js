@@ -52,8 +52,8 @@ router.put('/:id', async (req, res) => {
   try {
     const result = await pool.query(
       `UPDATE incident_updates SET
-         update_type = COALESCE($1, update_type),
-         update_text = COALESCE($2, update_text)
+       update_type = COALESCE($1, update_type),
+       update_text = COALESCE($2, update_text)
        WHERE update_id = $3
        RETURNING *`,
       [update_type, update_text, req.params.id]
@@ -65,7 +65,7 @@ router.put('/:id', async (req, res) => {
     if (err.code === '23514') return res.status(400).send('Invalid value');
     res.status(500).send('Database error')
   }
-}  );
+}  )
 
 // DELETE /updates/:id : remove a note
 
